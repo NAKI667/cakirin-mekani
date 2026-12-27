@@ -1,0 +1,2054 @@
+<!doctype html>
+<html lang="tr">
+  <meta charset="utf-8" /><meta
+    name="viewport"
+    content="width=device-width,initial-scale=1"
+  /><title>Çakır’ın Mekanı</title>
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+    body {
+      margin: 0;
+      --bg: #080809;
+      --fg: #f7f6f3;
+      --soft: #aaa8b2;
+      --line: #ffffff22;
+      --base: #1b1b1e;
+      --accent: #b69aff;
+      background: var(--bg);
+      color: var(--fg);
+      font:
+        15px "Segoe UI",
+        Arial,
+        sans-serif;
+      color-scheme: dark;
+    }
+    body.light {
+      --bg: #f7f6f3;
+      --fg: #17161a;
+      --soft: #63616a;
+      --line: #19141d24;
+      --base: #eae8ee;
+      --accent: #6d28d9;
+      color-scheme: light;
+    }
+    button {
+      color: inherit;
+      font: inherit;
+      font-weight: 600;
+      cursor: pointer;
+      border: 1px solid transparent;
+      background: none;
+      min-height: 40px;
+      border-radius: 30px;
+      padding: 0 18px;
+      transition:
+        background 0.2s,
+        transform 0.2s;
+    }
+    button:hover:not(:disabled) {
+      background: var(--base);
+      transform: translateY(-1px);
+    }
+    button:focus-visible {
+      outline: 3px solid #a47aff;
+    }
+    button:disabled {
+      opacity: 0.55;
+      cursor: default;
+    }
+    nav,
+    header,
+    .row,
+    .controls,
+    .bet,
+    .balance,
+    .brand {
+      display: flex;
+      align-items: center;
+    }
+    nav {
+      justify-content: space-between;
+      border-bottom: 1px solid var(--line);
+      padding: 7px max(3vw, calc(50vw - 555px));
+      font-size: 13px;
+      color: var(--soft);
+    }
+    nav button {
+      padding: 0 14px;
+      min-height: 34px;
+    }
+    nav button[aria-pressed="true"],
+    .bet button[aria-pressed="true"] {
+      background: var(--base);
+      color: var(--fg);
+    }
+    #theme svg {
+      display: block;
+      width: 18px;
+      height: 18px;
+    }
+    main {
+      max-width: 1150px;
+      padding: 0 24px 24px;
+      margin: auto;
+    }
+    header {
+      height: 84px;
+      justify-content: space-between;
+    }
+    .brand {
+      font: bold 25px Georgia;
+      letter-spacing: -1px;
+      gap: 10px;
+    }
+    .brand svg {
+      width: 32px;
+      fill: #7c3aed;
+    }
+    .balance {
+      gap: 8px;
+      font-weight: 650;
+      font-variant-numeric: tabular-nums;
+    }
+    .balance svg {
+      width: 21px;
+      color: var(--accent);
+    }
+    small,
+    .micro {
+      font-size: 11px;
+      letter-spacing: 2px;
+      font-weight: 650;
+      text-transform: uppercase;
+      color: var(--soft);
+    }
+    h1,
+    h2,
+    p {
+      margin: 0;
+    }
+    h1,
+    h2 {
+      font: normal clamp(44px, 5.6vw, 82px)/1.05 Georgia;
+      letter-spacing: -0.055em;
+    }
+    h2 {
+      font-size: 34px;
+    }
+    .primary,
+    .primary:hover:not(:disabled) {
+      background: #6d28d9;
+      color: white;
+    }
+    .primary:hover:not(:disabled) {
+      background: #803dee;
+    }
+    .controls,
+    .bet {
+      gap: 10px;
+    }
+    .controls button {
+      min-height: 48px;
+      padding: 0 28px;
+    }
+    .outline,
+    .bet button {
+      border-color: var(--line);
+    }
+    .table {
+      height: clamp(405px, 57vh, 585px);
+      position: relative;
+      isolation: isolate;
+      border-radius: 38px 38px 28% 28% / 38px 38px 26% 26%;
+      box-shadow:
+        inset 0 0 90px #001812aa,
+        0 5px 0 #37271d,
+        0 8px 0 #16120e;
+      background: radial-gradient(ellipse at 50% 45%, #196554, #07372f 84%);
+      overflow: hidden;
+      color: #fff7df;
+    }
+    .table:after,
+    .table:before {
+      content: "";
+      position: absolute;
+      inset: 13px;
+      border: 1px solid #e6cf8e88;
+      border-radius: inherit;
+      pointer-events: none;
+    }
+    .table:after {
+      inset: 18px;
+      border-color: #d1b57144;
+    }
+    .grain {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      opacity: 0.16;
+      z-index: -1;
+    }
+    .hand {
+      position: absolute;
+      left: 50%;
+      top: 24%;
+      transform: translate(-50%, -50%);
+      display: flex;
+      justify-content: center;
+      padding-right: var(--over);
+      --w: clamp(81px, 11.8vh, 122px);
+      --over: calc(var(--w) * 0.24);
+    }
+    .hand.player {
+      top: 76%;
+    }
+    .card {
+      flex: none;
+      width: var(--w);
+      aspect-ratio: 0.708;
+      background: #fcf9ef;
+      color: #16151b;
+      border-radius: 8%;
+      box-shadow:
+        0 4px 9px #00150e55,
+        inset 0 0 0 1px #0002;
+      position: relative;
+      margin-right: calc(-1 * var(--over));
+      transform: rotate(var(--angle));
+      display: grid;
+      place-items: center;
+      font: bold calc(var(--w) * 0.54) Georgia;
+    }
+    .card b {
+      position: absolute;
+      top: 6%;
+      left: 8%;
+      text-align: center;
+      font: bold calc(var(--w) * 0.205)/0.94 Georgia;
+    }
+    .card b:last-child {
+      inset: auto 8% 6% auto;
+      transform: rotate(180deg);
+    }
+    .red {
+      color: #bc263b;
+    }
+    .back {
+      background: repeating-conic-gradient(#8363b4 0 25%, #39225f 0 50%) 0 0/9px
+        9px;
+      border: 5px solid #f2ead9;
+      outline: 1px solid #f2ead9;
+      outline-offset: -9px;
+    }
+    .back:after {
+      content: "♠";
+      color: #f4dfaa;
+      background: #342352;
+      border: 1px solid;
+      border-radius: 50%;
+      font-size: 0.55em;
+      padding: 0.15em 0.32em;
+    }
+    .score {
+      position: absolute;
+      right: calc(100% + 22px);
+      top: 50%;
+      transform: translateY(-50%);
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-weight: 500;
+      font-size: 14px;
+      white-space: nowrap;
+    }
+    .score strong {
+      border: 1px solid #fffa;
+      border-radius: 25px;
+      padding: 5px 10px;
+    }
+    .stamp {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      text-align: center;
+      width: 90%;
+      font: bold 21px Georgia;
+      letter-spacing: 5px;
+      color: #e1c584;
+      white-space: nowrap;
+    }
+    .stamp:before,
+    .stamp:after {
+      content: "";
+      display: inline-block;
+      width: 10%;
+      border-top: 1px solid #d4b87788;
+      vertical-align: middle;
+      margin: 0 16px;
+    }
+    .deck {
+      position: absolute;
+      right: 11%;
+      top: 26%;
+      --w: clamp(80px, 11vh, 114px);
+      transform: rotate(14deg);
+      box-shadow:
+        1px 2px #888,
+        2px 4px white,
+        3px 6px #999,
+        4px 9px #ddd,
+        6px 12px #888,
+        8px 15px #eee,
+        10px 20px 20px #0008;
+    }
+    .chips {
+      position: absolute;
+      bottom: 17%;
+      left: 8%;
+      width: 18%;
+      filter: drop-shadow(4px 7px 4px #001a1688);
+    }
+    .bottom {
+      margin: 33px 3% 0;
+      justify-content: space-between;
+      gap: 15px;
+    }
+    .status {
+      color: var(--soft);
+      margin-top: 8px;
+      min-height: 22px;
+      line-height: 1.4;
+    }
+    .split {
+      display: grid;
+      grid-template-columns: 55% 45%;
+      align-items: center;
+      min-height: min(72vh, 680px);
+    }
+    .panel {
+      padding: 0 0 0 9%;
+    }
+    .panel h1 {
+      margin: 16px 0 25px;
+    }
+    .bet {
+      margin: 26px 0 14px;
+      flex-wrap: wrap;
+    }
+    .bet button {
+      padding: 0 16px;
+      font-size: 14px;
+    }
+    .bet button[aria-pressed="true"] {
+      border-color: var(--accent);
+    }
+    .dot {
+      display: inline-block;
+      width: 12px;
+      height: 12px;
+      border-radius: 50%;
+      vertical-align: -1px;
+      margin-right: 7px;
+      box-shadow: 0 0 0 1px #8887;
+    }
+    .wheel {
+      position: relative;
+      width: min(100%, 70vh);
+      margin: auto;
+      filter: drop-shadow(0 12px 12px #0004);
+    }
+    .wheel svg {
+      display: block;
+      width: 100%;
+    }
+    .pointer {
+      position: absolute;
+      top: 1%;
+      left: 47%;
+      width: 6%;
+      height: 10%;
+      background: #ffe7a9;
+      clip-path: polygon(0 0, 100% 0, 50% 100%);
+      filter: drop-shadow(0 4px 3px black);
+    }
+    #result {
+      font: 28px Georgia;
+      margin-top: 32px;
+      min-height: 38px;
+    }
+    .coinlayout {
+      text-align: center;
+      display: grid;
+      grid-template-columns: 1.5fr 1fr;
+      align-items: center;
+      min-height: min(73vh, 700px);
+    }
+    .coinlayout h1 {
+      font-size: clamp(42px, 4vw, 64px);
+    }
+    .coinlayout .controls,
+    .coinlayout .bet {
+      justify-content: center;
+    }
+    .coinlayout .bet {
+      margin-top: 14px;
+    }
+    .air {
+      perspective: 1000px;
+      margin: 18px auto;
+      width: clamp(200px, 34vh, 370px);
+      aspect-ratio: 1;
+    }
+    .coin {
+      width: 100%;
+      height: 100%;
+      transform-style: preserve-3d;
+      position: relative;
+    }
+    .coin svg {
+      position: absolute;
+      inset: 0;
+      backface-visibility: hidden;
+      filter: drop-shadow(0 7px 0 #80592c) drop-shadow(0 13px 12px #0004);
+      width: 100%;
+    }
+    .coin svg + svg {
+      transform: rotateX(180deg);
+    }
+    .ledger {
+      border-left: 1px solid var(--line);
+      text-align: left;
+      padding: 25px 0 25px 13%;
+      min-height: 360px;
+    }
+    .entry {
+      border-bottom: 1px solid var(--line);
+      justify-content: space-between;
+      padding: 15px 0;
+      gap: 14px;
+    }
+    .entry span {
+      flex: 1;
+    }
+    .entry b {
+      color: var(--accent);
+    }
+    .ledger h2 {
+      margin-bottom: 20px;
+    }
+    .empty {
+      padding-top: 32px;
+      color: var(--soft);
+    }
+    .micro {
+      color: var(--accent);
+    }
+    @media (max-width: 850px) {
+      .deck {
+        right: 8%;
+        --w: 65px;
+      }
+      .chips {
+        left: 6%;
+        width: 15%;
+      }
+      .panel {
+        padding-left: 4%;
+      }
+      .bet {
+        gap: 6px;
+      }
+      .bet button {
+        padding: 0 11px;
+      }
+      .controls button {
+        padding: 0 20px;
+      }
+    }
+    @media (max-width: 720px) {
+      nav {
+        padding: 6px 5px;
+        font-size: 12px;
+      }
+      nav button {
+        padding: 0 7px;
+      }
+      main {
+        padding: 0 12px 16px;
+      }
+      header {
+        height: 67px;
+      }
+      .brand {
+        font-size: 19px;
+        gap: 4px;
+      }
+      .brand svg {
+        width: 24px;
+      }
+      .balance {
+        font-size: 13px;
+        gap: 5px;
+      }
+      .table {
+        height: clamp(382px, 55vh, 480px);
+        border-radius: 22px 22px 22% 22% / 22px 22px 10% 10%;
+      }
+      .table:before {
+        inset: 7px;
+      }
+      .table:after {
+        inset: 10px;
+      }
+      .hand {
+        --w: 67px;
+        top: 29%;
+      }
+      .hand.player {
+        top: 71%;
+      }
+      .score {
+        left: 50%;
+        right: auto;
+        top: -23px;
+        transform: translate(-50%, -50%);
+        font-size: 12px;
+      }
+      .player .score {
+        top: calc(100% + 24px);
+      }
+      .score strong {
+        padding: 3px 8px;
+      }
+      .deck {
+        --w: 39px;
+        right: 9%;
+        top: 13%;
+      }
+      .chips {
+        width: 22%;
+        left: 5%;
+        bottom: 9%;
+      }
+      .stamp {
+        font-size: 16px;
+        letter-spacing: 3px;
+      }
+      .stamp:before,
+      .stamp:after {
+        margin: 0 9px;
+      }
+      .bottom {
+        display: block;
+        margin: 24px 4px 0;
+        text-align: center;
+      }
+      .bottom h2 {
+        font-size: 29px;
+      }
+      .controls {
+        justify-content: center;
+      }
+      .bottom .controls {
+        margin-top: 14px;
+      }
+      .split,
+      .coinlayout {
+        display: block;
+        text-align: center;
+      }
+      .wheel {
+        width: min(94%, 42vh);
+      }
+      .panel {
+        padding: 15px 0;
+      }
+      .panel h1 {
+        margin: 6px 0 12px;
+      }
+      .bet {
+        justify-content: center;
+        margin: 15px 0;
+      }
+      .panel .micro {
+        display: none;
+      }
+      #result {
+        margin-top: 16px;
+        font-size: 24px;
+      }
+      .air {
+        width: min(60vw, 29vh);
+      }
+      .ledger {
+        border-left: 0;
+        border-top: 1px solid var(--line);
+        padding: 20px 2px;
+        margin-top: 24px;
+        min-height: 0;
+      }
+      .ledger h2 {
+        font-size: 26px;
+        margin-bottom: 5px;
+      }
+      .empty {
+        padding-top: 10px;
+      }
+      .coinlayout h1 {
+        font-size: 36px;
+      }
+      .entry {
+        padding: 11px 0;
+      }
+    }
+    @media (max-width: 370px) {
+      nav button {
+        padding: 0 5px;
+      }
+      .bet button {
+        font-size: 13px;
+      }
+    }
+  </style>
+  <meta name="mode" content="offline" /><style>
+    dialog {
+      background: var(--bg);
+      color: var(--fg);
+      padding: 32px;
+      width: min(390px, 94vw);
+      border: 1px solid var(--line);
+      border-radius: 22px;
+    }
+    dialog::backdrop {
+      background: #000a;
+      backdrop-filter: blur(9px);
+    }
+    input {
+      display: block;
+      width: 100%;
+      font: inherit;
+      background: var(--base);
+      color: inherit;
+      border: 1px solid var(--line);
+      padding: 13px;
+      border-radius: 10px;
+      margin: 6px 0 16px;
+    }
+    dialog h2 {
+      margin-bottom: 18px;
+    }
+    dialog button {
+      margin-top: 12px;
+      width: 100%;
+    }
+    #notice {
+      color: var(--accent);
+      text-align: center;
+    }
+    #notice:not(:empty) {
+      padding-bottom: 12px;
+    }
+    #sound svg {
+      width: 18px;
+      height: 18px;
+      display: block;
+    }
+    #account {
+      font-size: 13px;
+      color: var(--soft);
+      padding: 0 6px;
+    }
+    .coin svg:first-child {
+      transform: translateZ(5px);
+    }
+    .coin svg:nth-child(2) {
+      transform: rotateX(180deg) translateZ(5px);
+    }
+    .coin svg {
+      filter: none;
+    }
+    .coin i {
+      position: absolute;
+      inset: 2.3%;
+      background: #ad752f;
+      border: 1px solid #d2a058;
+      border-radius: 50%;
+    }
+    .air:after {
+      content: "";
+      display: block;
+      margin: -3% auto;
+      width: 70%;
+      height: 5%;
+      background: #6f491b66;
+      filter: blur(8px);
+      border-radius: 100%;
+    }
+    @media (max-width: 720px) {
+      nav button {
+        padding: 0 5px;
+      }
+      #account {
+        font-size: 12px;
+      }
+      .brand {
+        font-size: 17px;
+      }
+      .balance {
+        gap: 3px;
+      }
+      .balance svg {
+        width: 16px;
+      }
+      .hand:has(.card:nth-child(5)) {
+        --w: 55px;
+      }
+      .hand:has(.card:nth-child(5)) ~ .chips {
+        opacity: 0.25;
+      }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      * {
+        transition: none !important;
+      }
+    }
+  </style>
+  <dialog id="auth">
+    <form>
+      <h2>Çakır’ın Mekanı</h2>
+      <label
+        ><span id="nick"></span
+        ><input
+          name="user"
+          autocomplete="username"
+          minlength="3"
+          maxlength="40"
+          required /></label
+      ><label
+        ><span id="pass"></span
+        ><input
+          name="secret"
+          type="password"
+          minlength="4"
+          maxlength="100"
+          autocomplete="current-password"
+          required
+      /></label>
+      <div id="error" role="alert"></div>
+      <button class="primary" id="login"></button
+      ><button type="submit" id="register" class="outline"></button
+      ><button id="switch" type="button"></button>
+    </form>
+  </dialog>
+  <style>
+    #testSound {
+      color: var(--accent);
+      font-weight: 600;
+      padding: 0 8px;
+    }
+    #audioStatus:not(:empty) {
+      text-align: center;
+      font-size: 14px;
+      color: var(--accent);
+      margin: -6px 0 12px;
+    }
+    #sound[aria-pressed="false"] {
+      color: var(--fg);
+      background: var(--base);
+    }
+    @media (max-width: 460px) {
+      nav {
+        flex-wrap: wrap;
+        padding: 3px 9px;
+      }
+      nav .row {
+        justify-content: space-around;
+        width: 100%;
+      }
+      nav button {
+        padding: 0 10px;
+      }
+      header {
+        height: 60px;
+      }
+    }
+  </style>
+  <style>
+    .coinlayout .air {
+      margin-top: clamp(78px, 10vh, 98px);
+    }
+    .coinlayout {
+      padding-top: 12px;
+    }
+    @media (max-width: 720px) {
+      .coinlayout .air {
+        margin-top: 70px;
+      }
+      .coinlayout {
+        padding-top: 0;
+      }
+    }
+  </style>
+  <style>
+    .speaker {
+      display:flex;
+      align-items:center;
+      justify-content:center;
+      gap:14px;
+      min-width:0;
+      max-width:45%;
+    }
+    .speaker strong {
+      display:flex;
+      align-items:center;
+      gap:6px;
+      color:var(--accent);
+      font: bold 16px Georgia,serif;
+    }
+    .speaker svg {width:29px;height:29px;flex-shrink:0}
+    #line {
+      position:relative;
+      background:var(--base);
+      border-radius:16px 16px 16px 6px;
+      padding:10px 15px;
+      font-size:14px;
+      line-height:1.35;
+      overflow-wrap:anywhere;
+    }
+    #line:before {
+      content:"";
+      position:absolute;
+      top:50%;
+      right:calc(100% - 1px);
+      transform:translateY(-50%);
+      border:6px solid transparent;
+      border-right:9px solid var(--base);
+    }
+    @media(max-width:850px){
+      header{flex-wrap:wrap;height:auto;padding:12px 0;gap:9px}
+      .speaker{order:3;flex-basis:100%;max-width:100%}
+      #line{font-size:13px;padding:8px 12px}
+      .speaker strong{font-size:15px}
+      .speaker svg{width:25px;height:25px}
+      #audioStatus:not(:empty){margin-top:0}
+    }
+  </style>
+  <nav>
+    <div class="row">
+      <button data-view="A">Blackjack</button
+      ><button data-view="B"></button><button data-view="C"></button>
+    </div>
+    <div class="row">
+      <button id="testSound">Sesi dene</button><button id="sound"></button
+      ><button id="theme"></button><button id="lang"></button>
+    </div>
+  </nav>
+  <main>
+    <header>
+      <div class="brand">
+        <svg viewBox="0 0 40 44">
+          <path
+            d="M20 1C13 11 2 14 2 24a10 10 0 0 0 16 8l-5 10h14l-5-10a10 10 0 0 0 16-8C38 14 27 11 20 1Z"
+          />
+          <path fill="white" d="m20 12 2 7 6 2-6 2-2 7-2-7-6-2 6-2Z" /></svg
+        >Çakır’ın Mekanı
+      </div>
+      <div class="speaker">
+        <strong>
+          <svg viewBox="0 0 32 32" aria-hidden="true">
+            <circle cx="16" cy="16" r="16" fill="#6D28D9"/>
+            <path fill="#ffefcd" d="M7 15l2 8q7 6 14 0l2-8-9-4Z"/>
+            <path fill="#181121" d="M3 15l5-2 2-7 6 1 6-1 2 7 5 2-4 1H7Zm6 2h6l1 1 1-1h6l-1 3h-4l-2-1-2 1h-4Zm2 6q3-4 5-2 2-2 5 2l-4 1-1-1-1 1Z"/>
+            <path stroke="#d7b67f" stroke-width="1.5" d="M9 12h14"/>
+          </svg>
+          Çakır
+        </strong>
+        <span id="line" role="status" aria-live="polite" aria-atomic="true"></span>
+      </div>
+      <div class="balance">
+        <svg
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="2"
+        >
+          <circle cx="12" cy="12" r="10" />
+          <circle cx="12" cy="12" r="6" />
+          <path d="M12 2v4m0 12v4M2 12h4m12 0h4" /></svg
+        ><span id="points"></span><button id="account" hidden></button>
+      </div>
+    </header>
+    <div id="audioStatus" role="status"></div>
+    <div id="notice" role="alert"></div>
+    <section id="stage"></section>
+  </main>
+  <script>
+    const $ = (s) => document.querySelector(s),
+      get = (k, d) => {
+        try {
+          return localStorage.getItem("pk-" + k) || d;
+        } catch {
+          return d;
+        }
+      },
+      save = (k, v) => {
+        try {
+          localStorage.setItem("pk-" + k, v);
+        } catch {}
+      };
+    let en = get("lang", "tr") === "en",
+      light = get("theme", "dark") === "light",
+      points = 1000,
+      view,
+      busy = false;
+    const t = (a, b) => (en ? b : a),
+      rand = (n) => Math.floor(Math.random() * n),
+      fmt = (n) => n.toLocaleString(en ? "en-US" : "tr-TR"),
+      btn = (id, label, cls = "primary") =>
+        '<button id="' + id + '" class="' + cls + '">' + label + "</button>";
+    const stake = 10,
+      fee = () => t("10 puan / tur", "10 points / round");
+    function change(n) {
+      points += n;
+    }
+    const opening = ["Kimse benden çalamaz!", "Nobody steals from me!"];
+    const remarks = {
+      A: [
+        ["Desteyi ben karıştırdım.", "I shuffled the deck myself."],
+        ["Asın iki yüzü var.", "That ace plays two roles."],
+      ],
+      B: [
+        ["Şu bilyenin de huyu var.", "That ball has a mind of its own."],
+        ["Bu masada son söz bilyenin.", "The ball has the last word here."],
+      ],
+      C: [
+        ["Bu jeton laf dinlemez.", "This coin never listens."],
+        ["İki yüzü var, ikisi de inatçı.", "Two sides, both stubborn."],
+      ],
+      live: [
+        ["Yüzünden elini okuyamıyorum.", "You’ve got quite a poker face."],
+        ["Bir kartım hâlâ sır.", "One of my cards is still a secret."],
+        ["Benim kaşım bile oynamaz.", "I won’t even blink."],
+      ],
+      push: [
+        ["Ödeştik mi şimdi?", "So we’re even?"],
+        ["Aynı hesabı yapmışız.", "Looks like we got the same total."],
+      ],
+      Awin: [
+        ["Bu eli sana yazdım.", "That hand’s yours."],
+        ["Kartlar sana çalışmış.", "The cards took your side."],
+      ],
+      Aloss: [
+        ["Bu el bende kaldı.", "That hand goes to me."],
+        ["Desteyle eski dostuz.", "The deck and I go way back."],
+      ],
+      Bwin: [
+        ["Bilyeyle aran iyiymiş.", "That ball likes you."],
+        ["Bilye beni değil, seni dinledi.", "The ball listened to you, not me."],
+      ],
+      Bloss: [
+        ["Bilye bildiğini okudu.", "The ball went its own way."],
+        ["Çarkın da bir sırrı var.", "The wheel keeps its secrets."],
+      ],
+      Cwin: [
+        ["Jeton senden yana.", "The coin’s on your side."],
+        ["Havada mı okudun sen onu?", "Did you read it in midair?"],
+      ],
+      Closs: [
+        ["Jeton ters köşe yaptı.", "That coin threw a curveball."],
+        ["Öbür yüzü ağır basmış.", "The other side won out."],
+      ],
+    };
+    let line = opening;
+    const nextLine = {};
+    function say(key) {
+      const options = remarks[key];
+      const index = nextLine[key] || 0;
+      line = options[index];
+      nextLine[key] = (index + 1) % options.length;
+    }
+    function render() {
+      labels();
+      document
+        .querySelectorAll("#theme,#lang,#account")
+        .forEach((b) => (b.disabled = busy));
+      const previousView = view;
+      view = ["B", "C"].includes(location.hash.slice(1))
+        ? location.hash.slice(1)
+        : "A";
+      if (previousView && previousView !== view) say(view);
+      const message = t(...line);
+      if ($("#line").textContent !== message) $("#line").textContent = message;
+      document.documentElement.lang = en ? "en" : "tr";
+      document.body.classList.toggle("light", light);
+      $("#lang").textContent = t("EN", "TR");
+      $("#theme").ariaLabel = light
+        ? t("Koyu tema", "Dark theme")
+        : t("Açık tema", "Light theme");
+      $("#theme").innerHTML =
+        '<svg viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.7" fill="none">' +
+        (light
+          ? '<path d="M20 15A9 9 0 0 1 9 3a9 9 0 1 0 11 12Z"/>'
+          : '<circle cx="12" cy="12" r="4"/><path d="M12 1v4m0 14v4M1 12h4m14 0h4M4 4l3 3m10 10 3 3M4 20l3-3M17 7l3-3"/>') +
+        "</svg>";
+      $("[data-view=B]").textContent = t("Rulet", "Roulette");
+      $("[data-view=C]").textContent = t("Yazı tura", "Coin toss");
+      document.querySelectorAll("[data-view]").forEach((b) => {
+        b.setAttribute("aria-pressed", b.dataset.view === view);
+        b.onclick = () => (location.hash = b.dataset.view);
+      });
+      $("#points").textContent = fmt(points) + t(" puan", " pts");
+      $("#stage").innerHTML =
+        view === "A" ? blackjack() : view === "B" ? roulette() : toss();
+      if (points < 10 && !linked) {
+        $("#stage").insertAdjacentHTML(
+          "afterbegin",
+          btn("reset", t("Puanları yenile", "Refill points")),
+        );
+        $("#reset").onclick = () => {
+          points = 1000;
+          render();
+          $("#stage .primary")?.focus({preventScroll:true});
+        };
+      }
+      if (points < 10 && linked)
+        $("#notice").textContent = t(
+          "Puanlar bitti. Başka bir oyuncuyla giriş yap.",
+          "Out of points. Sign in with another player.",
+        );
+      bind();
+      document
+        .querySelectorAll("#stage button")
+        .forEach((b) => (b.disabled = busy || (points < stake && b.id !== "reset")));
+    }
+    $("#lang").onclick = () => {
+      en = !en;
+      save("lang", t("tr", "en"));
+      render();
+    };
+    $("#theme").onclick = () => {
+      light = !light;
+      save("theme", light ? "light" : "dark");
+      render();
+    };
+    window.onhashchange = () => {
+      if (busy) silence();
+      if (!busy) render();
+      else
+        for (const a of $("#stage").getAnimations({ subtree: true }))
+          a.finish();
+    };
+    let deck, player, dealer, outcome;
+    function deal() {
+      deck = Array.from({ length: 52 }, (_, i) => i);
+      for (let i = 51; i; i--) {
+        let j = rand(i + 1);
+        [deck[i], deck[j]] = [deck[j], deck[i]];
+      }
+      player = [deck.pop(), deck.pop()];
+      dealer = [deck.pop(), deck.pop()];
+      outcome = null;
+      if (value(player) === 21 || value(dealer) === 21) finish();
+    }
+    function value(hand) {
+      let n = 0,
+        a = 0;
+      for (let i of hand) {
+        n += Math.min((i % 13) + 1, 10);
+        if (i % 13 === 0) a++;
+      }
+      return n + (a && n <= 11 ? 10 : 0);
+    }
+    function finish() {
+      let p = value(player),
+        v = value(dealer),
+        natural = p === 21 && player.length === 2;
+      if (p <= 21 && !natural)
+        while (v < 17) {
+          dealer.push(deck.pop());
+          v = value(dealer);
+        }
+      outcome =
+        p > 21
+          ? -10
+          : natural && v !== 21
+            ? 15
+            : v > 21 || p > v
+              ? 10
+              : p === v
+                ? 0
+                : -10;
+      record("blackjack", outcome);
+    }
+    function hand(cards, house) {
+      let hide = house && outcome == null;
+      return (
+        '<div class="hand ' +
+        (house ? "" : "player") +
+        '" ' +
+        (cards.length > 3
+          ? 'style="--over:calc(var(--w)*' + (1 - 2.25 / cards.length) + ')"'
+          : "") +
+        '><div class="score">' +
+        (house ? t("Krupiye", "Dealer") : t("Sen", "You")) +
+        "<strong>" +
+        value(hide ? cards.slice(0, 1) : cards) +
+        "</strong></div>" +
+        cards
+          .map((i, k) => {
+            if (hide && k)
+              return '<div class="card back" style="--angle:7deg"></div>';
+            let suit = "♠♥♣♦"[Math.floor(i / 13)],
+              rank = "A23456789TJQK"[i % 13].replace("T", "10"),
+              corner = "<b>" + rank + "<br>" + suit + "</b>";
+            return (
+              '<div class="card ' +
+              ("♥♦".includes(suit) ? "red" : "") +
+              '" style="--angle:' +
+              (k - (cards.length - 1) / 2) * 7 +
+              'deg">' +
+              corner +
+              suit +
+              corner +
+              "</div>"
+            );
+          })
+          .join("") +
+        "</div>"
+      );
+    }
+    function chips() {
+      return (
+        '<svg class="chips" viewBox="0 0 190 135">' +
+        [
+          [113, 72, 8, "#54279c"],
+          [57, 95, 5, "#9e303e"],
+          [127, 109, 1, "#54279c"],
+        ]
+          .map(([x, y, n, c]) =>
+            Array.from(
+              { length: n },
+              (_, i) =>
+                '<g transform="translate(' +
+                x +
+                " " +
+                (y - i * 6) +
+                ') scale(1 .66)"><circle cy="5" r="40" fill="#241832"/><circle r="39" fill="' +
+                c +
+                '" stroke="#15111c"/><circle r="34" fill="none" stroke="#f8e5cc" stroke-width="9" stroke-dasharray="12 14.7"/><circle r="24" fill="none" stroke="#ecd29e"/><text text-anchor="middle" y="10" font-size="28" fill="#ecd29e">♠</text></g>',
+            ).join(""),
+          )
+          .join("") +
+        "</svg>"
+      );
+    }
+    function blackjack() {
+      return (
+        '<div class="table"><svg class="grain"><filter id="felt"><feTurbulence baseFrequency=".71" numOctaves="3" stitchTiles="stitch"/></filter><rect width="100%" height="100%" filter="url(#felt)"/></svg><div class="deck card back"></div>' +
+        chips() +
+        hand(dealer, true) +
+        '<div class="stamp">BLACKJACK · 3:2</div>' +
+        hand(player, false) +
+        '</div><div class="row bottom"><div><h2 aria-live="polite">' +
+        (outcome === undefined
+          ? t("Blackjack", "Blackjack")
+          : outcome === null
+            ? t("Sıra sende", "Your move")
+            : outcome > 0
+              ? t("Kazandın", "You win") + " +" + outcome
+              : outcome < 0
+                ? t("Kaybettin", "You lose") + " −10"
+                : t("Berabere", "Push")) +
+        '</h2><p class="status">' +
+        fee() +
+        " · " +
+        t("Krupiye 17’de durur", "Dealer stands on 17") +
+        '</p></div><div class="controls">' +
+        (outcome === null
+          ? btn("stand", t("Kal", "Stand"), "outline") +
+            btn("hit", t("Kart çek", "Hit"))
+          : btn(
+              "deal",
+              outcome === undefined
+                ? t("Kart dağıt", "Deal")
+                : t("Yeni el", "Deal again"),
+            )) +
+        "</div></div>"
+      );
+    }
+    const nums = [
+        0, 32, 15, 19, 4, 21, 2, 25, 17, 34, 6, 27, 13, 36, 11, 30, 8, 23, 10,
+        5, 24, 16, 33, 1, 20, 14, 31, 9, 22, 18, 29, 7, 28, 12, 35, 3, 26,
+      ],
+      colors = ["#bb343b", "#1a191e", "#14755b"],
+      step = 360 / 37;
+    let pick = 0,
+      last = null,
+      side = 0,
+      historyList = [],
+      face = 0,
+      turn = 0,
+      flips = 0;
+    const color = (i) => (i === 0 ? 2 : i % 2 ? 0 : 1),
+      names = () => [
+        t("Kırmızı", "Red"),
+        t("Siyah", "Black"),
+        t("Sıfır", "Zero"),
+      ],
+      faces = () => [t("Yazı", "Heads"), t("Tura", "Tails")];
+    function circle(r, fill, stroke = "none", w = 1) {
+      return (
+        '<circle r="' +
+        r +
+        '" fill="' +
+        fill +
+        '" stroke="' +
+        stroke +
+        '" stroke-width="' +
+        w +
+        '"/>'
+      );
+    }
+    function metal(id, tones) {
+      return (
+        '<linearGradient id="' +
+        id +
+        '" x2="95%" y2="65%">' +
+        tones
+          .map(
+            (c, i) =>
+              '<stop offset="' +
+              i / (tones.length - 1) +
+              '" stop-color="' +
+              c +
+              '"/>',
+          )
+          .join("") +
+        "</linearGradient>"
+      );
+    }
+    const gold = ["#8a5523", "#ffebb7", "#c28a45", "#fff1bf", "#a0692f"];
+    function wheel() {
+      let g = "url(#gold)",
+        rings = nums
+          .map(
+            (n, i) =>
+              '<g transform="rotate(' +
+              step * i +
+              ')"><path d="M-18.9 -221H18.9L13 -151H-13Z" fill="' +
+              colors[color(i)] +
+              '" stroke="#d9b27c" stroke-width="1.3"/><text y="-191" text-anchor="middle" font-family="Georgia" font-size="21" fill="#fff8e8">' +
+              n +
+              '</text><path d="M-15.6 -183H15.6L12.7 -151H-12.7Z" fill="#0004" stroke="#ebca8b" stroke-width="2"/></g>',
+          )
+          .join("");
+      return (
+        '<div class="wheel"><svg viewBox="-256 -256 512 512"><defs>' +
+        metal("gold", gold) +
+        metal("wood", ["#32190e", "#965536", "#432012", "#784329", "#2d170e"]) +
+        '<radialGradient id="bowl"><stop stop-color="#512611"/><stop offset=".55" stop-color="#8d4a28"/><stop offset=".95" stop-color="#30160e"/><stop offset="1" stop-color="#1d0c07"/></radialGradient></defs>' +
+        circle(249, "url(#wood)", g, 3) +
+        circle(239, "none", "#230f0a", 4) +
+        circle(231, "none", g, 2) +
+        circle(223, "#1c110a", g, 5) +
+        '<g id="rotor" style="transform:rotate(' +
+        turn +
+        'deg)">' +
+        rings +
+        circle(151, "url(#bowl)", g, 5) +
+        circle(141, "none", "#d4a36d", 1) +
+        circle(83, "none", "#38180c", 4) +
+        circle(75, "none", g, 2) +
+        circle(53, g) +
+        circle(46, "#392118") +
+        [0, 90, 180, 270]
+          .map(
+            (a) =>
+              '<g transform="rotate(' +
+              (a + 35) +
+              ')"><path d="M-10 0L-5 -95H5L10 0Z" fill="' +
+              g +
+              '"/><circle cy="-95" r="12" fill="' +
+              g +
+              '"/></g>',
+          )
+          .join("") +
+        circle(29, g, "#593515", 2) +
+        circle(18, g, "#845b31", 2) +
+        "</g>" +
+        '<circle id="ball" style="opacity:' +
+        (last ? 1 : 0) +
+        ';transform:translateY(-166px)" r="10" fill="#fffbec" stroke="#aaa" stroke-width="2"/>' +
+        '</svg><div class="pointer"></div></div>'
+      );
+    }
+    function choices(labels, selected, dots = false) {
+      return (
+        '<div class="bet">' +
+        labels
+          .map(
+            (s, i) =>
+              '<button data-choice="' +
+              i +
+              '" aria-pressed="' +
+              (selected === i) +
+              '">' +
+              (dots
+                ? '<i class="dot" style="background:' + colors[i] + '"></i>'
+                : "") +
+              s +
+              "</button>",
+          )
+          .join("") +
+        "</div>"
+      );
+    }
+    const delta = (n) => (n === 0 ? "0" : n > 0 ? "+" + n : "−" + Math.abs(n));
+    function roulette() {
+      return (
+        '<div class="split">' +
+        wheel() +
+        '<div class="panel"><div class="micro">' +
+        t("Avrupa ruleti", "European wheel") +
+        "</div><h1>" +
+        t("Rulet", "Roulette") +
+        '</h1><p class="status">' +
+        fee() +
+        " · " +
+        (pick === 2
+          ? t("Sıfır 35:1", "Zero 35:1")
+          : t("Renk 1:1", "Color 1:1")) +
+        "</p>" +
+        choices(names(), pick, true) +
+        '<div class="controls">' +
+        btn("spin", t("Çarkı çevir", "Spin wheel")) +
+        '</div><div id="result" aria-live="polite">' +
+        (busy
+          ? t("Dönüyor…", "Spinning…")
+          : last
+            ? nums[last.i] +
+              " · " +
+              names()[color(last.i)] +
+              "　" +
+              delta(last.d)
+            : "") +
+        "</div></div></div>"
+      );
+    }
+    function coin(back) {
+      let id = back ? "tails" : "heads",
+        g = "url(#" + id + ")";
+      return (
+        '<svg viewBox="-132 -132 264 264"><defs>' +
+        metal(id, ["#bf8437", "#fff2c4", "#d5a354", "#f9da91", "#af7835"]) +
+        "</defs>" +
+        circle(126, g, "#a97839", 2) +
+        circle(119, "none", "#69471f", 1.5) +
+        circle(115, "none", "#fff1b3", 2) +
+        '<circle r="108" fill="none" stroke="#835821" stroke-width="7" stroke-dasharray="1.7 5.37"/>' +
+        circle(99, "none", "#94632e", 1) +
+        '<g fill="#805323" stroke="#ffedb1" stroke-width="1.4" text-anchor="middle" font-family="Georgia">' +
+        (back
+          ? '<path fill-rule="evenodd" d="M34 -60A67 67 0 1 0 34 60A54 54 0 1 1 34 -60Z"/><path d="M44 -33L50 -9 76 -7 54 7 61 32 41 16 19 29 28 5 9 -12 35 -10Z"/>'
+          : '<text y="42" font-size="136" font-weight="bold">1</text><path d="M-70 49Q-103 -2 -61 -54Q-87 1 -70 49M70 49Q103 -2 61 -54Q87 1 70 49"/><text y="74" font-size="16" letter-spacing="4" stroke="none">' +
+            t("PUAN", "POINT") +
+            "</text>") +
+        '<path d="M0 -91L3 -83 11 -80 3 -77 0 -69 -3 -77 -11 -80 -3 -83Z"/></g></svg>'
+      );
+    }
+    function toss() {
+      return (
+        '<div class="coinlayout"><div><h1>' +
+        t("Yazı tura", "Coin toss") +
+        '</h1><div class="air"><div class="coin" style="transform:rotateX(' +
+        flips +
+        'deg)">' +
+        coin(false) +
+        coin(true) +
+        Array.from(
+          { length: 9 },
+          (_, i) => '<i style="transform:translateZ(' + (i - 4) + 'px)"></i>',
+        ).join("") +
+        '</div></div><div aria-live="polite" class="status">' +
+        (busy
+          ? t("Havada…", "In the air…")
+          : coinDelta !== null
+            ? faces()[face] + " · " + delta(coinDelta) + t(" puan", " points")
+            : fee()) +
+        "</div>" +
+        choices(faces(), side) +
+        '<div class="controls">' +
+        btn("flip", t("Jetonu at", "Flip coin")) +
+        '</div></div><div class="ledger"><h2>' +
+        t("İşlem geçmişi", "History") +
+        "</h2>" +
+        (historyList.length
+          ? historyList
+              .slice(0, 5)
+              .map(
+                (r, i) =>
+                  '<div class="row entry"><small>' +
+                  String(historyList.length - i).padStart(2, "0") +
+                  "</small><span>" +
+                  entryName(r) +
+                  "</span><b>" +
+                  delta(r.d) +
+                  "</b><strong>" +
+                  fmt(r.total) +
+                  "</strong></div>",
+              )
+              .join("")
+          : '<div class="empty">' +
+            t("Henüz oyun yok.", "No games yet.") +
+            "</div>") +
+        "</div></div>"
+      );
+    }
+    const linked =
+      document.querySelector('meta[name="mode"]').content === "local";
+    let token = "",
+      sound = get("sound", "on") === "on",
+      audio,
+      coinDelta = null;
+    const reduce = () => matchMedia("(prefers-reduced-motion: reduce)").matches;
+    let master,
+      meter,
+      testTimer,
+      voices = new Set();
+    function audioStatus(message) {
+      $("#audioStatus").textContent = message;
+    }
+    function blocked() {
+      audioStatus(
+        t(
+          "Ses başlatılamadı. Sekmenin sesini ve site izinlerini kontrol et, sonra Sesi dene’ye bas.",
+          "Audio unavailable. Check tab mute and site permissions, then test sound again.",
+        ),
+      );
+    }
+    function unlock() {
+      if (!sound) return;
+      try {
+        if (!audio || audio.state === "closed") {
+          const ctx = (audio = new AudioContext());
+          master = ctx.createDynamicsCompressor();
+          master.threshold.value = -12;
+          master.ratio.value = 5;
+          master.attack.value = 0.002;
+          master.release.value = 0.1;
+          meter = ctx.createAnalyser();
+          meter.fftSize = 2048;
+          const headroom = ctx.createGain();
+          headroom.gain.value = 0.84;
+          master.connect(headroom).connect(meter).connect(ctx.destination);
+          ctx.onstatechange = () => {
+            if (ctx !== audio || !sound) return;
+            if (ctx.state !== "running") blocked();
+            else audioStatus("");
+          };
+        }
+        const ctx = audio;
+        ctx.resume().catch(() => {
+          if (ctx === audio) blocked();
+        });
+        setTimeout(() => {
+          if (ctx === audio && ctx.state !== "running") blocked();
+        }, 480);
+      } catch {
+        blocked();
+      }
+    }
+    function silence() {
+      for (const src of voices)
+        try {
+          src.stop();
+        } catch {}
+      voices.clear();
+    }
+    // Impact resonances are inharmonic. The paper swipe and wheel bed use
+    // independent low-pass noise plus a short contact transient.
+    function fx(kind, delay = 0, level = 1) {
+      if (!sound || !audio || document.hidden) return;
+      try {
+        const ctx = audio,
+          // Keep noise bandwidth stable at high device rates. Web Audio resamples the buffer.
+          rate = 48000;
+        const [duration, modes] = {
+          card: [
+            0.25,
+            [
+              [285, 0.032, 0.24],
+              [1220, 0.017, 0.13],
+            ],
+          ],
+          chip: [
+            0.14,
+            [
+              [1120, 0.03, 0.33],
+              [2594, 0.018, 0.27],
+              [4210, 0.012, 0.18],
+            ],
+          ],
+          ball: [
+            0.085,
+            [
+              [490, 0.017, 0.25],
+              [1680, 0.013, 0.22],
+              [3100, 0.007, 0.15],
+            ],
+          ],
+          coin: [
+            0.59,
+            [
+              [1351, 0.11, 0.23],
+              [2843, 0.16, 0.19],
+              [4930, 0.09, 0.12],
+              [6670, 0.05, 0.08],
+            ],
+          ],
+          roll: [2.85, []],
+        }[kind];
+        const buffer = ctx.createBuffer(1, Math.ceil(rate * duration), rate),
+          out = buffer.getChannelData(0);
+        const spread = 0.94 + Math.random() * 0.12;
+        let low = 0,
+          previous = 0;
+        for (let i = 0; i < out.length; i++) {
+          const time = i / rate,
+            u = time / duration,
+            noise = Math.random() * 2 - 1;
+          low += (noise - low) * (kind === "roll" ? 0.05 : 0.45);
+          let sample = 0;
+          if (kind === "roll") {
+            sample =
+              low *
+              0.64 *
+              (1 - u) *
+              Math.min(1, time * 12) *
+              (0.85 + 0.15 * Math.sin(110 * time - 15 * time * time));
+          } else {
+            const contact = kind === "card" ? time - 0.16 : time;
+            if (kind === "card")
+              sample = (low - previous) * 0.53 * Math.sin(Math.PI * u) ** 2;
+            previous = previous * 0.88 + low * 0.12;
+            if (contact >= 0) {
+              sample += noise * 0.33 * Math.exp(-contact / 0.006);
+              for (const [freq, decay, amp] of modes)
+                sample +=
+                  amp *
+                  Math.sin(2 * Math.PI * freq * spread * contact) *
+                  Math.exp(-contact / decay);
+            }
+          }
+          out[i] =
+            sample * level * Math.min(1, time * 2400, (duration - time) * 320);
+        }
+        const src = ctx.createBufferSource();
+        src.buffer = buffer;
+        src.connect(master);
+        voices.add(src);
+        src.onended = () => voices.delete(src);
+        src.start(ctx.currentTime + delay);
+      } catch {
+        blocked();
+      }
+    }
+    function sampleSound() {
+      sound = true;
+      save("sound", "on");
+      labels();
+      unlock();
+      if (!audio) return;
+      silence();
+      clearTimeout(testTimer);
+      audioStatus(t("Ses deneniyor…", "Testing audio…"));
+      fx("card");
+      fx("chip", 0.25);
+      fx("coin", 0.41);
+      const ctx = audio;
+      let peak = 0,
+        attempt = 0;
+      const probe = () => {
+        if (ctx !== audio || !sound) return;
+        const wave = new Float32Array(meter.fftSize);
+        meter.getFloatTimeDomainData(wave);
+        for (const v of wave) peak = Math.max(peak, Math.abs(v));
+        if (++attempt < 16) {
+          testTimer = setTimeout(probe, 50);
+          return;
+        }
+        if (peak < 0.001 || ctx.state !== "running") {
+          blocked();
+          return;
+        }
+        audioStatus(
+          t(
+            "Ses sinyali var. Duymuyorsan sekmenin ve cihazın sesini kontrol et.",
+            "Audio signal detected. If silent, check tab and device volume.",
+          ),
+        );
+        testTimer = setTimeout(() => audioStatus(""), 4400);
+      };
+      probe();
+    }
+    $("#testSound").onclick = sampleSound;
+    function labels() {
+      $("#testSound").textContent = t("Sesi dene", "Test sound");
+      $("#sound").title = sound
+        ? t("Sesi kapat", "Mute")
+        : t("Sesi aç", "Unmute");
+      $("#sound").innerHTML =
+        '<svg viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8" fill="none"><path d="M3 9h4l5-4v14l-5-4H3Z"/>' +
+        (sound
+          ? '<path d="M15 8q4 4 0 8m3-11q7 7 0 14"/>'
+          : '<path d="m16 9 6 6m-6 0 6-6"/>') +
+        "</svg>";
+      $("#sound").ariaLabel = sound
+        ? t("Sesi kapat", "Mute")
+        : t("Sesi aç", "Unmute");
+      $("#sound").setAttribute("aria-pressed", sound);
+      if (!sound) audioStatus(t("Ses kapalı", "Muted"));
+      $("#account").hidden = !linked;
+      $("#account").textContent = t("Çıkış", "Log out");
+      $("#nick").textContent = t(
+        "Takma ad · en az 3 karakter",
+        "Alias · 3 characters minimum",
+      );
+      $("#pass").textContent = t(
+        "Yerel parola · en az 4 karakter",
+        "Local password · 4 characters minimum",
+      );
+      $("#login").textContent = t("Giriş yap", "Sign in");
+      $("#register").textContent = t("Kayıt ol", "Register");
+      $("#switch").textContent = t("English", "Türkçe");
+    }
+    $("#sound").onclick = () => {
+      if (!sound) {
+        sampleSound();
+        return;
+      }
+      sound = false;
+      save("sound", "off");
+      silence();
+      clearTimeout(testTimer);
+      if (audio) {
+        audio.close().catch(() => {});
+        audio = null;
+      }
+      labels();
+      audioStatus(t("Ses kapalı", "Muted"));
+    };
+    $("#switch").onclick = () => {
+      $("#lang").click();
+      $("#error").textContent = "";
+    };
+    $("#auth").oncancel = (e) => e.preventDefault();
+    async function api(action, more = {}) {
+      let response = await fetch("/game", {
+        method: "POST",
+        headers: { "Content-Type": "application/json", "X-Session": token },
+        body: JSON.stringify({ action, ...more }),
+      });
+      if (!response.ok) {
+        if (response.status === 401) signOut();
+        throw Error("request");
+      }
+      return response.json();
+    }
+    function cardId(card) {
+      return card === "??"
+        ? -1
+        : "SHCD".indexOf(card.slice(-1)) * 13 +
+            [
+              "A",
+              "2",
+              "3",
+              "4",
+              "5",
+              "6",
+              "7",
+              "8",
+              "9",
+              "10",
+              "J",
+              "Q",
+              "K",
+            ].indexOf(card.slice(0, -1));
+    }
+    function sync(data) {
+      points = data.points;
+      historyList = data.history;
+      if (data.cards) {
+        [player, dealer] = data.cards.map((a) => a.map(cardId));
+        outcome = dealer.includes(-1) ? null : data.delta;
+      }
+    }
+    function idle() {
+      player = [9, 18];
+      dealer = [45, 8];
+      outcome = undefined;
+    }
+    function signOut() {
+      line = opening;
+      token = "";
+      try {
+        sessionStorage.removeItem("table");
+      } catch {}
+      idle();
+      last = null;
+      coinDelta = null;
+      turn = face = flips = 0;
+      points = 1000;
+      historyList = [];
+      render();
+      if (!$("#auth").open) $("#auth").showModal();
+    }
+    $("#account").onclick = async () => {
+      $("#notice").textContent = "";
+      try {
+        await api("logout");
+      } finally {
+        signOut();
+      }
+    };
+    $("form").onsubmit = async (e) => {
+      e.preventDefault();
+      const f = e.target;
+      if (f.dataset.pending) return;
+      f.dataset.pending = "1";
+      try {
+        const data = await api(e.submitter.id, {
+          name: f.user.value,
+          password: f.secret.value,
+        });
+        token = data.token;
+        try {
+          sessionStorage.setItem("table", token);
+        } catch {}
+        f.reset();
+        $("#error").textContent = "";
+        sync(data);
+        $("#auth").close();
+        render();
+      } catch {
+        $("#error").textContent = t(
+          "Takma ad ve parolayı kontrol et. Kayıtta benzersiz bir ad seç.",
+          "Check your credentials. Use a unique alias to register.",
+        );
+      } finally {
+        delete f.dataset.pending;
+      }
+    };
+    function record(game, d) {
+      change(d);
+      historyList.unshift({
+        game,
+        d,
+        total: points,
+        result: game === "coinflip" ? ["yazi", "tura"][face] : null,
+      });
+      historyList.length = Math.min(20, historyList.length);
+    }
+    function entryName(r) {
+      return r.game === "roulette"
+        ? t("Rulet", "Roulette")
+        : r.game === "blackjack"
+          ? "Blackjack"
+          : faces()[Number(r.result === "tura")];
+    }
+    function motion(
+      el,
+      frames,
+      duration,
+      delay = 0,
+      easing = "cubic-bezier(.2,.72,.3,1)",
+    ) {
+      if (
+        !el ||
+        (location.hash.slice(1) || "A") !== view ||
+        document.hidden ||
+        reduce() ||
+        !el.animate
+      )
+        return Promise.resolve();
+      const anim = el.animate(frames, {
+        duration,
+        delay,
+        easing,
+        fill: "both",
+      });
+      const timer = setTimeout(() => anim.finish(), duration + delay + 300);
+      return anim.finished.catch(() => {}).finally(() => clearTimeout(timer));
+    }
+    document.addEventListener("visibilitychange", () => {
+      if (document.hidden) silence();
+      if (document.hidden)
+        for (const a of $("#stage").getAnimations({ subtree: true }))
+          a.finish();
+    });
+    async function cards(action, oldCount) {
+      if (location.hash && location.hash !== "#A") return;
+      render();
+      let animations = [],
+        index = 0;
+      const origin = $(".deck").getBoundingClientRect();
+      function slide(card) {
+        const box = card.getBoundingClientRect(),
+          angle = card.style.getPropertyValue("--angle") || "0deg";
+        const delay = index++ * 195;
+        animations.push(
+          motion(
+            card,
+            [
+              {
+                transform:
+                  "translate(" +
+                  (origin.x - box.x) +
+                  "px," +
+                  (origin.y - box.y) +
+                  "px) rotate(17deg) rotateY(180deg)",
+                opacity: 0,
+              },
+              { opacity: 1, offset: 0.18 },
+              { transform: "rotate(" + angle + ")" },
+            ],
+            420,
+            delay,
+          ),
+        );
+        fx("card", reduce() ? 0 : delay / 1000);
+      }
+      const p = [...document.querySelectorAll(".player .card")],
+        d = [...document.querySelectorAll(".hand:not(.player) .card")];
+      if (action === "deal") {
+        [p[0], d[0], p[1], d[1]].forEach(slide);
+      } else {
+        if (p.length > oldCount) slide(p.at(-1));
+        if (outcome !== null) {
+          const back = d[1].cloneNode(false);
+          back.className = "card back";
+          back.style.cssText =
+            "position:absolute;inset:0;width:100%;margin:0;backface-visibility:hidden;transform:rotateY(180deg)";
+          d[1].style.transformStyle = "preserve-3d";
+          back.style.transform = "translateZ(-1px) rotateY(180deg)";
+          d[1].append(back);
+          animations.push(
+            motion(
+              d[1],
+              [
+                { transform: "perspective(700px) rotateY(180deg)" },
+                {
+                  transform:
+                    "perspective(700px) translateY(-10px) rotateY(90deg)",
+                },
+                { transform: "perspective(700px) rotateY(0deg)" },
+              ],
+              385,
+              index * 195,
+            ),
+          );
+          fx("card", reduce() ? 0 : index * 0.195);
+          index += 2;
+          d.slice(2).forEach(slide);
+        }
+      }
+      if (outcome !== null) {
+        animations.push(
+          motion(
+            $(".chips"),
+            [
+              { translate: "0 0" },
+              { translate: outcome > 0 ? "16% -8%" : "0 -20%" },
+              { translate: "0 0" },
+            ],
+            420,
+            index * 195,
+          ),
+        );
+        fx("chip", reduce() ? 0 : index * 0.195);
+      }
+      if (!reduce()) {
+        for (const label of document.querySelectorAll(".score,.bottom h2"))
+          animations.push(
+            motion(label, [{ opacity: 0 }, { opacity: 1 }], 120, index * 195),
+          );
+      }
+      await Promise.all(animations);
+    }
+    async function spin(data) {
+      const i = data ? nums.indexOf(data.number) : rand(37),
+        end = turn + 1440 + ((-step * i - turn + 360) % 360),
+        d = data
+          ? data.delta
+          : color(i) === pick
+            ? pick === 2
+              ? 350
+              : 10
+            : -10;
+      $("#result").textContent = t("Dönüyor…", "Spinning…");
+      const ball = $("#ball");
+      ball.style.opacity = 1;
+      if (!reduce() && !document.hidden) {
+        fx("roll");
+        for (let k = 0; k < 28; k++)
+          fx("ball", 0.039 * k + 0.0022 * k * k, 0.52 + 0.2 * Math.random());
+        for (const t of [2.73, 2.858, 2.94]) fx("ball", t, 0.8);
+      }
+      await Promise.all([
+        motion(
+          $("#rotor"),
+          [
+            { transform: "rotate(" + turn + "deg)" },
+            { transform: "rotate(" + end + "deg)" },
+          ],
+          3150,
+          0,
+          "cubic-bezier(.16,.52,.29,1)",
+        ),
+        motion(
+          ball,
+          [
+            { transform: "rotate(0deg) translateY(-226px)" },
+            { transform: "rotate(-1280deg) translateY(-222px)", offset: 0.54 },
+            { transform: "rotate(-1430deg) translateY(-185px)", offset: 0.76 },
+            { transform: "rotate(-1445deg) translateY(-160px)", offset: 0.86 },
+            { transform: "rotate(-1438deg) translateY(-171px)", offset: 0.94 },
+            { transform: "rotate(-1440deg) translateY(-166px)" },
+          ],
+          3150,
+          0,
+          "linear",
+        ),
+      ]);
+      turn = -step * i;
+      last = { i, d };
+      fx("chip");
+      if (!data) record("roulette", d);
+    }
+    async function flip(data) {
+      const f = data ? data.face : rand(2),
+        end = 1440 + 180 * f,
+        d = data ? data.delta : side === f ? 10 : -10;
+      $(".coinlayout .status").textContent = t("Havada…", "In the air…");
+      fx("coin");
+      const frames = Array.from({ length: 35 }, (_, i) => {
+        const u = i / 34,
+          z = Math.sin(Math.PI * u),
+          height = 4 * u * (1 - u);
+        return {
+          transform:
+            "translateY(" +
+            -34 * height +
+            "px) rotateZ(" +
+            14 * z +
+            "deg) rotateX(" +
+            (flips + (end - flips) * u) +
+            "deg) scale(" +
+            (1 + 0.13 * z) +
+            ")",
+        };
+      });
+      await motion($(".coin"), frames, 1050, 0, "linear");
+      fx("coin", 0, 0.72);
+      fx("chip", 0.13, 0.6);
+      await motion(
+        $(".coin"),
+        [0, -12, 0, -4, 0].map((y) => ({
+          transform: "translateY(" + y + "px) rotateX(" + (end + y) + "deg)",
+        })),
+        240,
+        0,
+        "linear",
+      );
+      flips = 180 * f;
+      face = f;
+      coinDelta = d;
+      if (!data) record("coinflip", d);
+    }
+    async function play(action) {
+      if (busy || points < stake) return;
+      const keyboard = document.activeElement?.matches("#stage button:focus-visible");
+      const table = view;
+      unlock();
+      busy = true;
+      $("#notice").textContent = "";
+      document
+        .querySelectorAll("#theme,#lang,#stage button,#account")
+        .forEach((b) => (b.disabled = true));
+      try {
+        const data = linked
+          ? await api(action, { choice: action === "spin" ? pick : side })
+          : null;
+        if (action === "spin") await spin(data);
+        else if (action === "flip") await flip(data);
+        else {
+          let count = player.length;
+          if (data) sync(data);
+          else if (action === "deal") deal();
+          else if (action === "stand") finish();
+          else {
+            player.push(deck.pop());
+            if (value(player) >= 21) finish();
+          }
+          await cards(action, count);
+        }
+        if (data) sync(data);
+        const result = action === "spin" ? last.d : action === "flip" ? coinDelta : outcome;
+        if (result === null) say("live");
+        else if (result === 0) say("push");
+        else say(view + (result > 0 ? "win" : "loss"));
+      } catch {
+        $("#notice").textContent = t(
+          "İşlem tamamlanamadı. Sayfayı yenile.",
+          "Could not complete move. Reload the page.",
+        );
+      } finally {
+        busy = false;
+        render();
+        if (keyboard && table === view && document.activeElement === document.body) {
+          const next = $("#reset") || $("#stage .primary:not(:disabled)") || $("#account");
+          next?.focus({preventScroll:true});
+        }
+      }
+    }
+    function bind() {
+      for (const id of ["deal", "hit", "stand", "spin", "flip"]) {
+        let b = $("#" + id);
+        if (b) b.onclick = () => play(id);
+      }
+      document.querySelectorAll("[data-choice]").forEach(
+        (b) =>
+          (b.onclick = () => {
+            unlock();
+            fx("chip");
+            if (view === "B") pick = +b.dataset.choice;
+            else side = +b.dataset.choice;
+            render();
+            $('[data-choice="' + b.dataset.choice + '"]')?.focus({preventScroll:true});
+          }),
+      );
+    }
+    async function start() {
+      idle();
+      render();
+      if (linked) {
+        try {
+          token = sessionStorage.getItem("table") || "";
+        } catch {}
+        if (token) {
+          try {
+            sync(await api("state"));
+            render();
+            return;
+          } catch {}
+        }
+        signOut();
+      }
+    }
+    start();
+  </script>
+</html>
